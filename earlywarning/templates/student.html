@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ s.student }}{% endblock %}
+{% block main %}
+<p><a href="/{% if s.list %}?which={{ s.list }}{% endif %}">Back to the list</a></p>
+<h1>{{ s.student }} <small>{{ s.course }}</small></h1>
+<div class="cols">
+<section>
+  <h2>What stands out</h2>
+  <ul>{% for r in s.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+  <h2>Activity each week</h2>
+  {% set top = [s.weeks|max, 1]|max %}
+  <svg viewBox="0 0 {{ s.weeks|length * 40 }} 130" class="bars" role="img" aria-label="Clicks per week: {{ s.weeks|join(', ') }}">
+    {% for w in s.weeks %}{% set h = (w / top * 90)|round(1) %}
+    <rect x="{{ loop.index0 * 40 + 4 }}" y="{{ 105 - h }}" width="32" height="{{ [h, 1]|max }}" rx="2"></rect>
+    <text x="{{ loop.index0 * 40 + 20 }}" y="{{ 99 - h }}">{{ w }}</text>
+    <text class="wk" x="{{ loop.index0 * 40 + 20 }}" y="122">{{ loop.index }}</text>
+    {% endfor %}
+  </svg>
+  <dl>{% for k, v in s.facts.items() %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
+</section>
+<section>
+  <h2>Record a call</h2>
+  <form method="post" action="/student/{{ s.id }}/call" class="call">
+    <input type="hidden" name="csrf" value="{{ user.csrf }}">
+    <label>What happened
+      <select name="outcome" required>
+        <option value="" disabled selected>Choose</option>
+        {% for k, v in outcomes.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Note <textarea name="note" rows="4" maxlength="1000"></textarea></label>
+    <button>Save</button>
+  </form>
+  <h2>Past calls</h2>
+  {% for c in s.calls %}
+  <article><b>{{ outcomes[c.outcome] }}</b> <span class="none">{{ c.name }}, {{ c.at|float|day }}</span>{% if c.note %}<p>{{ c.note }}</p>{% endif %}</article>
+  {% else %}<p class="none">None yet</p>{% endfor %}
+</section>
+</div>
+{% endblock %}

@@ -1,0 +1,638 @@
+{
+  "30": {
+    "everyone": {
+      "students": 9198,
+      "lost_later": 0.40682757121113283,
+      "tried_on_validation": {
+        "logistic": 0.9032258064516129,
+        "boosted trees": 0.9078341013824884
+      },
+      "chosen": "boosted trees",
+      "auc": 0.725804565869554,
+      "rule_auc": 0.6528247063922096,
+      "calls": 923,
+      "model": {
+        "right": 0.8374864572047671,
+        "found": 0.206574024585783
+      },
+      "rule": {
+        "right": 0.8223185265438786,
+        "found": 0.20283270978086584
+      },
+      "gap": {
+        "gap": 0.015167930660888507,
+        "low": -0.004342890544820338,
+        "high": 0.03324479753580357
+      },
+      "groups": {
+        "gender=F": {
+          "needed_help": 1486,
+          "found": 0.1917900403768506
+        },
+        "gender=M": {
+          "needed_help": 2256,
+          "found": 0.21631205673758866
+        },
+        "disability=N": {
+          "needed_help": 3294,
+          "found": 0.2037037037037037
+        },
+        "disability=Y": {
+          "needed_help": 448,
+          "found": 0.22767857142857142
+        },
+        "deprived=False": {
+          "needed_help": 2462,
+          "found": 0.20349309504467913
+        },
+        "deprived=True": {
+          "needed_help": 1280,
+          "found": 0.2125
+        }
+      },
+      "groups_rule": {
+        "gender=F": {
+          "needed_help": 1486,
+          "found": 0.18438761776581428
+        },
+        "gender=M": {
+          "needed_help": 2256,
+          "found": 0.2149822695035461
+        },
+        "disability=N": {
+          "needed_help": 3294,
+          "found": 0.20309653916211293
+        },
+        "disability=Y": {
+          "needed_help": 448,
+          "found": 0.20089285714285715
+        },
+        "deprived=False": {
+          "needed_help": 2462,
+          "found": 0.20268074735987002
+        },
+        "deprived=True": {
+          "needed_help": 1280,
+          "found": 0.203125
+        }
+      }
+    },
+    "active": {
+      "students": 8415,
+      "lost_later": 0.3771836007130125,
+      "tried_on_validation": {
+        "logistic": 0.8017543859649123,
+        "boosted trees": 0.7964912280701755
+      },
+      "chosen": "logistic",
+      "auc": 0.6987181313734097,
+      "rule_auc": 0.6141707866108757,
+      "calls": 845,
+      "model": {
+        "right": 0.7242603550295857,
+        "found": 0.19281663516068054
+      },
+      "rule": {
+        "right": 0.6627218934911243,
+        "found": 0.17643352236925017
+      },
+      "gap": {
+        "gap": 0.06153846153846143,
+        "low": 0.03358096090388575,
+        "high": 0.09267501179126822
+      },
+      "groups": {
+        "gender=F": {
+          "needed_help": 1212,
+          "found": 0.1782178217821782
+        },
+        "gender=M": {
+          "needed_help": 1962,
+          "found": 0.2018348623853211
+        },
+        "disability=N": {
+          "needed_help": 2796,
+          "found": 0.1888412017167382
+        },
+        "disability=Y": {
+          "needed_help": 378,
+          "found": 0.2222222222222222
+        },
+        "deprived=False": {
+          "needed_help": 2108,
+          "found": 0.19402277039848198
+        },
+        "deprived=True": {
+          "needed_help": 1066,
+          "found": 0.1904315196998124
+        }
+      },
+      "groups_rule": {
+        "gender=F": {
+          "needed_help": 1212,
+          "found": 0.1476897689768977
+        },
+        "gender=M": {
+          "needed_help": 1962,
+          "found": 0.19418960244648317
+        },
+        "disability=N": {
+          "needed_help": 2796,
+          "found": 0.1734620886981402
+        },
+        "disability=Y": {
+          "needed_help": 378,
+          "found": 0.1984126984126984
+        },
+        "deprived=False": {
+          "needed_help": 2108,
+          "found": 0.18026565464895636
+        },
+        "deprived=True": {
+          "needed_help": 1066,
+          "found": 0.16885553470919323
+        }
+      }
+    },
+    "quiet_share": 0.08512720156555773,
+    "lost_if_quiet": 0.7254150702426565,
+    "lost_still_active": 0.8482095136290754
+  },
+  "60": {
+    "everyone": {
+      "students": 8816,
+      "lost_later": 0.38101179673321234,
+      "tried_on_validation": {
+        "logistic": 0.9597423510466989,
+        "boosted trees": 0.9597423510466989
+      },
+      "chosen": "logistic",
+      "auc": 0.7711496954484007,
+      "rule_auc": 0.7091906885426417,
+      "calls": 884,
+      "model": {
+        "right": 0.9027149321266968,
+        "found": 0.23757070556713308
+      },
+      "rule": {
+        "right": 0.918552036199095,
+        "found": 0.24173861268234595
+      },
+      "gap": {
+        "gap": -0.015837104072398134,
+        "low": -0.03450756254271754,
+        "high": 0.003262286405326111
+      },
+      "groups": {
+        "gender=F": {
+          "needed_help": 1346,
+          "found": 0.22065378900445765
+        },
+        "gender=M": {
+          "needed_help": 2013,
+          "found": 0.2488822652757079
+        },
+        "disability=N": {
+          "needed_help": 2960,
+          "found": 0.23513513513513515
+        },
+        "disability=Y": {
+          "needed_help": 399,
+          "found": 0.2556390977443609
+        },
+        "deprived=False": {
+          "needed_help": 2199,
+          "found": 0.22510231923601637
+        },
+        "deprived=True": {
+          "needed_help": 1160,
+          "found": 0.26120689655172413
+        }
+      },
+      "groups_rule": {
+        "gender=F": {
+          "needed_help": 1346,
+          "found": 0.22659732540861813
+        },
+        "gender=M": {
+          "needed_help": 2013,
+          "found": 0.2518628912071535
+        },
+        "disability=N": {
+          "needed_help": 2960,
+          "found": 0.24054054054054055
+        },
+        "disability=Y": {
+          "needed_help": 399,
+          "found": 0.2506265664160401
+        },
+        "deprived=False": {
+          "needed_help": 2199,
+          "found": 0.23465211459754434
+        },
+        "deprived=True": {
+          "needed_help": 1160,
+          "found": 0.25517241379310346
+        }
+      }
+    },
+    "active": {
+      "students": 7503,
+      "lost_later": 0.31120884979341595,
+      "tried_on_validation": {
+        "logistic": 0.8023952095808383,
+        "boosted trees": 0.8023952095808383
+      },
+      "chosen": "logistic",
+      "auc": 0.715265743398678,
+      "rule_auc": 0.6206706067978865,
+      "calls": 753,
+      "model": {
+        "right": 0.6812749003984063,
+        "found": 0.2197002141327623
+      },
+      "rule": {
+        "right": 0.6108897742363878,
+        "found": 0.19700214132762311
+      },
+      "gap": {
+        "gap": 0.07038512616201853,
+        "low": 0.03583718133790015,
+        "high": 0.10693514828187227
+      },
+      "groups": {
+        "gender=F": {
+          "needed_help": 921,
+          "found": 0.18892508143322476
+        },
+        "gender=M": {
+          "needed_help": 1414,
+          "found": 0.23974540311173975
+        },
+        "disability=N": {
+          "needed_help": 2046,
+          "found": 0.20967741935483872
+        },
+        "disability=Y": {
+          "needed_help": 289,
+          "found": 0.2906574394463668
+        },
+        "deprived=False": {
+          "needed_help": 1555,
+          "found": 0.21221864951768488
+        },
+        "deprived=True": {
+          "needed_help": 780,
+          "found": 0.23461538461538461
+        }
+      },
+      "groups_rule": {
+        "gender=F": {
+          "needed_help": 921,
+          "found": 0.1965255157437568
+        },
+        "gender=M": {
+          "needed_help": 1414,
+          "found": 0.19731258840169733
+        },
+        "disability=N": {
+          "needed_help": 2046,
+          "found": 0.19110459433040078
+        },
+        "disability=Y": {
+          "needed_help": 289,
+          "found": 0.23875432525951557
+        },
+        "deprived=False": {
+          "needed_help": 1555,
+          "found": 0.1967845659163987
+        },
+        "deprived=True": {
+          "needed_help": 780,
+          "found": 0.19743589743589743
+        }
+      }
+    },
+    "quiet_share": 0.14893375680580762,
+    "lost_if_quiet": 0.7798933739527799,
+    "lost_still_active": 0.6951473652872879
+  },
+  "90": {
+    "everyone": {
+      "students": 8532,
+      "lost_later": 0.36040787623066106,
+      "tried_on_validation": {
+        "logistic": 0.9900166389351082,
+        "boosted trees": 0.9950083194675541
+      },
+      "chosen": "boosted trees",
+      "auc": 0.8146148677539552,
+      "rule_auc": 0.7389710240148031,
+      "calls": 855,
+      "model": {
+        "right": 0.9649122807017544,
+        "found": 0.2682926829268293
+      },
+      "rule": {
+        "right": 0.9567251461988304,
+        "found": 0.2660162601626016
+      },
+      "gap": {
+        "gap": 0.008187134502923965,
+        "low": -0.005840721417904471,
+        "high": 0.021785436127664343
+      },
+      "groups": {
+        "gender=F": {
+          "needed_help": 1243,
+          "found": 0.25502815768302495
+        },
+        "gender=M": {
+          "needed_help": 1832,
+          "found": 0.27729257641921395
+        },
+        "disability=N": {
+          "needed_help": 2718,
+          "found": 0.26600441501103755
+        },
+        "disability=Y": {
+          "needed_help": 357,
+          "found": 0.2857142857142857
+        },
+        "deprived=False": {
+          "needed_help": 2031,
+          "found": 0.25800098473658295
+        },
+        "deprived=True": {
+          "needed_help": 1044,
+          "found": 0.2883141762452107
+        }
+      },
+      "groups_rule": {
+        "gender=F": {
+          "needed_help": 1243,
+          "found": 0.25663716814159293
+        },
+        "gender=M": {
+          "needed_help": 1832,
+          "found": 0.27237991266375544
+        },
+        "disability=N": {
+          "needed_help": 2718,
+          "found": 0.26490066225165565
+        },
+        "disability=Y": {
+          "needed_help": 357,
+          "found": 0.27450980392156865
+        },
+        "deprived=False": {
+          "needed_help": 2031,
+          "found": 0.25800098473658295
+        },
+        "deprived=True": {
+          "needed_help": 1044,
+          "found": 0.28160919540229884
+        }
+      }
+    },
+    "active": {
+      "students": 5685,
+      "lost_later": 0.24872471416007036,
+      "tried_on_validation": {
+        "logistic": 0.8163716814159292,
+        "boosted trees": 0.8097345132743363
+      },
+      "chosen": "logistic",
+      "auc": 0.7443860886071882,
+      "rule_auc": 0.6115877383637618,
+      "calls": 573,
+      "model": {
+        "right": 0.6527050610820244,
+        "found": 0.26449787835926447
+      },
+      "rule": {
+        "right": 0.4956369982547993,
+        "found": 0.20084865629420084
+      },
+      "gap": {
+        "gap": 0.15706806282722513,
+        "low": 0.11090593445467503,
+        "high": 0.20345962436197587
+      },
+      "groups": {
+        "gender=F": {
+          "needed_help": 584,
+          "found": 0.2517123287671233
+        },
+        "gender=M": {
+          "needed_help": 830,
+          "found": 0.27349397590361446
+        },
+        "disability=N": {
+          "needed_help": 1254,
+          "found": 0.2551834130781499
+        },
+        "disability=Y": {
+          "needed_help": 160,
+          "found": 0.3375
+        },
+        "deprived=False": {
+          "needed_help": 938,
+          "found": 0.2420042643923241
+        },
+        "deprived=True": {
+          "needed_help": 476,
+          "found": 0.3088235294117647
+        }
+      },
+      "groups_rule": {
+        "gender=F": {
+          "needed_help": 584,
+          "found": 0.18664383561643835
+        },
+        "gender=M": {
+          "needed_help": 830,
+          "found": 0.21084337349397592
+        },
+        "disability=N": {
+          "needed_help": 1254,
+          "found": 0.20015948963317384
+        },
+        "disability=Y": {
+          "needed_help": 160,
+          "found": 0.20625
+        },
+        "deprived=False": {
+          "needed_help": 938,
+          "found": 0.18336886993603413
+        },
+        "deprived=True": {
+          "needed_help": 476,
+          "found": 0.23529411764705882
+        }
+      }
+    },
+    "quiet_share": 0.33368495077355836,
+    "lost_if_quiet": 0.5834211450649807,
+    "lost_still_active": 0.45983739837398374
+  },
+  "120": {
+    "everyone": {
+      "students": 8260,
+      "lost_later": 0.33934624697336563,
+      "tried_on_validation": {
+        "logistic": 0.9948453608247423,
+        "boosted trees": 0.9965635738831615
+      },
+      "chosen": "boosted trees",
+      "auc": 0.8495097172974504,
+      "rule_auc": 0.7920381778966501,
+      "calls": 830,
+      "model": {
+        "right": 0.980722891566265,
+        "found": 0.2904031394933999
+      },
+      "rule": {
+        "right": 0.9759036144578314,
+        "found": 0.2889760970388869
+      },
+      "gap": {
+        "gap": 0.004819277108433662,
+        "low": -0.005652050227119431,
+        "high": 0.014575704814836334
+      },
+      "groups": {
+        "gender=F": {
+          "needed_help": 1129,
+          "found": 0.2816651904340124
+        },
+        "gender=M": {
+          "needed_help": 1674,
+          "found": 0.2962962962962963
+        },
+        "disability=N": {
+          "needed_help": 2485,
+          "found": 0.289738430583501
+        },
+        "disability=Y": {
+          "needed_help": 318,
+          "found": 0.29559748427672955
+        },
+        "deprived=False": {
+          "needed_help": 1845,
+          "found": 0.27588075880758806
+        },
+        "deprived=True": {
+          "needed_help": 958,
+          "found": 0.31837160751565763
+        }
+      },
+      "groups_rule": {
+        "gender=F": {
+          "needed_help": 1129,
+          "found": 0.2763507528786537
+        },
+        "gender=M": {
+          "needed_help": 1674,
+          "found": 0.2974910394265233
+        },
+        "disability=N": {
+          "needed_help": 2485,
+          "found": 0.2869215291750503
+        },
+        "disability=Y": {
+          "needed_help": 318,
+          "found": 0.3050314465408805
+        },
+        "deprived=False": {
+          "needed_help": 1845,
+          "found": 0.27371273712737126
+        },
+        "deprived=True": {
+          "needed_help": 958,
+          "found": 0.31837160751565763
+        }
+      }
+    },
+    "active": {
+      "students": 6699,
+      "lost_later": 0.2360053739364084,
+      "tried_on_validation": {
+        "logistic": 0.7588652482269503,
+        "boosted trees": 0.7541371158392435
+      },
+      "chosen": "logistic",
+      "auc": 0.7693932367536636,
+      "rule_auc": 0.6838942512678028,
+      "calls": 674,
+      "model": {
+        "right": 0.6661721068249258,
+        "found": 0.2839974699557242
+      },
+      "rule": {
+        "right": 0.543026706231454,
+        "found": 0.2314990512333966
+      },
+      "gap": {
+        "gap": 0.12314540059347179,
+        "low": 0.08396682127359864,
+        "high": 0.16188343234715946
+      },
+      "groups": {
+        "gender=F": {
+          "needed_help": 627,
+          "found": 0.2647527910685805
+        },
+        "gender=M": {
+          "needed_help": 954,
+          "found": 0.2966457023060797
+        },
+        "disability=N": {
+          "needed_help": 1403,
+          "found": 0.2694226657163222
+        },
+        "disability=Y": {
+          "needed_help": 178,
+          "found": 0.398876404494382
+        },
+        "deprived=False": {
+          "needed_help": 1064,
+          "found": 0.27537593984962405
+        },
+        "deprived=True": {
+          "needed_help": 517,
+          "found": 0.30174081237911027
+        }
+      },
+      "groups_rule": {
+        "gender=F": {
+          "needed_help": 627,
+          "found": 0.23444976076555024
+        },
+        "gender=M": {
+          "needed_help": 954,
+          "found": 0.22955974842767296
+        },
+        "disability=N": {
+          "needed_help": 1403,
+          "found": 0.22665716322166785
+        },
+        "disability=Y": {
+          "needed_help": 178,
+          "found": 0.2696629213483146
+        },
+        "deprived=False": {
+          "needed_help": 1064,
+          "found": 0.23590225563909775
+        },
+        "deprived=True": {
+          "needed_help": 517,
+          "found": 0.22243713733075435
+        }
+      }
+    },
+    "quiet_share": 0.18898305084745762,
+    "lost_if_quiet": 0.7828315182575273,
+    "lost_still_active": 0.5640385301462718
+  }
+}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Who to call</h1>
+<div class="tabs" role="navigation" aria-label="Lists">
+  {% for key, (name, _) in lists.items() %}
+  <a href="/?which={{ key }}&course={{ course|urlencode }}" {% if key == which %}aria-current="page"{% endif %}>{{ name }} <b>{{ counts[key] }}</b></a>
+  {% endfor %}
+</div>
+<p class="hint">{{ lists[which][1] }}</p>
+<form class="filters" method="get">
+  <input type="hidden" name="which" value="{{ which }}">
+  <label>Course
+    <select name="course">
+      <option value="">All my courses</option>
+      {% for c in courses %}<option {% if c == course %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="check"><input type="checkbox" name="all" value="true" {% if all %}checked{% endif %}> Show people already called</label>
+  <button class="quiet">Apply</button>
+  <a class="export" href="/export.csv?which={{ which }}&course={{ course|urlencode }}">Download as spreadsheet</a>
+</form>
+{% if students %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Student</th><th>Course</th><th>What stands out</th><th>Last call</th></tr></thead>
+  <tbody>
+  {% for s in students %}
+  <tr>
+    <td><a href="/student/{{ s.id }}">{{ s.student }}</a></td>
+    <td>{{ s.course }}</td>
+    <td><ul>{% for r in s.reasons[:3] %}<li>{{ r }}</li>{% endfor %}</ul></td>
+    <td>{% if s.outcome %}{{ outcomes[s.outcome] }}{% else %}<span class="none">Not yet</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">Nobody left to call on this list.</p>
+{% endif %}
+{% endblock %}
