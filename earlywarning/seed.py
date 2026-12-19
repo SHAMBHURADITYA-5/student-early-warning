@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import secrets
 from contextlib import closing
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -60,12 +61,15 @@ def main() -> None:
     src.add_argument("--demo", action="store_true")
     src.add_argument("--scores", type=Path)
     ap.add_argument("--db", type=Path, default=Path("earlywarning.db"))
+    ap.add_argument(
+        "--as-of", type=date.fromisoformat, help="last day the data covers, as YYYY-MM-DD (default: today)"
+    )
     a = ap.parse_args()
 
     df = demo_students() if a.demo else pd.read_parquet(a.scores)
     store.create(a.db)
     with closing(store.connect(a.db)) as con, con:
-        print(store.load_students(con, df), "students loaded")
+        print(store.load_students(con, df, a.as_of), "students loaded")
         names = sorted(df["course"].unique())
         for name, role, which in (("tutor", "tutor", names[:1]), ("admin", "admin", [])):
             if con.execute("SELECT 1 FROM users WHERE name = ?", (name,)).fetchone():

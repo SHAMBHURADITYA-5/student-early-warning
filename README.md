@@ -61,7 +61,13 @@ The [tests](tests/test_app.py) check each of these.
 - It finds students who look likely to fail. It can't say whether a call would help. Only a trial could.
 - The reasons shown are what stands out about a student. They aren't proof of a cause.
 - This is one distance-learning university in 2013 and 2014. Another college would need to retrain it.
-- Day 90 falls around the Christmas break, so more students look quiet than really are.
+- Day 90 falls around the Christmas break, so more students look quiet than really are. The numbers above don't correct for that.
+
+## Term breaks
+
+An admin can enter the college's break dates under "Term breaks". Those days don't count as silence, so a student who was active up to the break isn't on "Gone quiet" the first day back.
+
+This changes only that list. The model still sees the plain 14 days, and a student taken off the list isn't scored until the next data load. If the data isn't from today, say which day it covers with `--as-of YYYY-MM-DD` when loading it.
 
 ## Try it
 

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Term breaks{% endblock %}
+{% block main %}
+<h1>Term breaks</h1>
+<p class="hint">Days in a break don't count as silence, so students on holiday stay off "Gone quiet". A student taken off that list has no model score until the next data load.</p>
+{% if breaks %}
+<div class="scroll"><table>
+  <thead><tr><th>First day</th><th>Last day</th><th></th></tr></thead>
+  <tbody>{% for b in breaks %}<tr><td>{{ b.first_day }}</td><td>{{ b.last_day }}</td><td>
+    <form method="post" action="/breaks/{{ b.id }}/delete"><input type="hidden" name="csrf" value="{{ user.csrf }}"><button class="quiet">Delete</button></form>
+  </td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}
+<p class="empty">No breaks entered yet.</p>
+{% endif %}
+<h2>Add a break</h2>
+<form method="post" action="/breaks" class="call">
+  <input type="hidden" name="csrf" value="{{ user.csrf }}">
+  <label>First day <input type="date" name="first" required></label>
+  <label>Last day <input type="date" name="last" required></label>
+  <button>Add</button>
+</form>
+{% endblock %}

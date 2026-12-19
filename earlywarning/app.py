@@ -12,7 +12,7 @@ import os
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Annotated
 
@@ -27,7 +27,7 @@ HERE = Path(__file__).parent
 COOKIE = "session"
 LISTS = {
     "struggling": ("Still here, struggling", "Logging in, but the model thinks they may fail or leave."),
-    "quiet": ("Gone quiet", "No activity for two weeks. No model needed. Most recent first."),
+    "quiet": ("Gone quiet", "No activity for two weeks of term. No model needed. Most recent first."),
 }
 
 
@@ -175,5 +175,35 @@ def create_app(db: Path | str | None = None) -> FastAPI:
             raise HTTPException(404)
         rows = con.execute("SELECT * FROM audit ORDER BY id DESC LIMIT 200").fetchall()
         return pages.TemplateResponse(request, "audit.html", {"user": user, "rows": rows})
+
+    def check_admin(user: User) -> None:
+        if user["role"] != "admin":
+            raise HTTPException(404)
+
+    Admin = Depends(check_admin)
+
+    @app.get("/breaks", response_class=HTMLResponse, dependencies=[Admin])
+    def breaks_page(request: Request, con: Con, user: User):
+        return pages.TemplateResponse(request, "breaks.html", {"user": user, "breaks": store.breaks(con)})
+
+    @app.post("/breaks", dependencies=[Admin, Checked])
+    def add_break(con: Con, user: User, first: Annotated[date, Form()], last: Annotated[date, Form()]):
+        try:
+            store.add_break(con, first, last)
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from None
+        store.audit(con, user["name"], "added break", f"{first} to {last}")
+        con.commit()
+        return RedirectResponse("/breaks", 303)
+
+    @app.post("/breaks/{break_id}/delete", dependencies=[Admin, Checked])
+    def delete_break(con: Con, user: User, break_id: int):
+        row = con.execute("SELECT * FROM breaks WHERE id = ?", (break_id,)).fetchone()
+        if row is None:
+            raise HTTPException(404)
+        con.execute("DELETE FROM breaks WHERE id = ?", (break_id,))
+        store.audit(con, user["name"], "deleted break", f"{row['first_day']} to {row['last_day']}")
+        con.commit()
+        return RedirectResponse("/breaks", 303)
 
     return app

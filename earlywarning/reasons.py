@@ -9,11 +9,13 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 
+NO_ACTIVITY = "No activity in the last two weeks"
+
 
 def reasons(s: Mapping, class_mark: float | None = None) -> list[str]:
     out = []
     if s["active_days_14"] == 0:
-        out.append("No activity in the last two weeks")
+        out.append(NO_ACTIVITY)
     if s["missed"] > 0:
         out.append(f"Missed {int(s['missed'])} of {int(s['due'])} assignments")
     mark = s["mark"]

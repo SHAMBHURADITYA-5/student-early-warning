@@ -9,11 +9,12 @@ import secrets
 import sqlite3
 import time
 from contextlib import closing
+from datetime import date, timedelta
 from pathlib import Path
 
 import pandas as pd
 
-from .reasons import reasons
+from .reasons import NO_ACTIVITY, reasons
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -26,6 +27,7 @@ CREATE TABLE IF NOT EXISTS students (
     id INTEGER PRIMARY KEY, student TEXT NOT NULL, course TEXT NOT NULL,
     list TEXT CHECK (list IN ('struggling', 'quiet')), risk REAL, days_quiet INTEGER,
     reasons TEXT NOT NULL, weeks TEXT NOT NULL, facts TEXT NOT NULL,
+    as_of TEXT,
     UNIQUE (student, course));
 CREATE INDEX IF NOT EXISTS by_list ON students (list, course);
 CREATE TABLE IF NOT EXISTS calls (
@@ -38,6 +40,9 @@ CREATE TABLE IF NOT EXISTS audit (
 CREATE TABLE IF NOT EXISTS sessions (
     token TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), csrf TEXT NOT NULL,
     expires REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS breaks (
+    id INTEGER PRIMARY KEY, first_day TEXT NOT NULL, last_day TEXT NOT NULL,
+    CHECK (last_day >= first_day));
 CREATE TABLE IF NOT EXISTS failed_logins (name TEXT NOT NULL, at REAL NOT NULL);
 """
 OUTCOMES = {
@@ -46,6 +51,8 @@ OUTCOMES = {
     "referred": "Referred to support",
     "fine": "No help needed",
 }
+QUIET_DAYS = 14  # this many term days of silence puts a student on the quiet list
+MAX_BREAK_DAYS = 120  # longer is probably a mistyped year, and would hide everyone
 SESSION_HOURS, MAX_FAILS, FAIL_WINDOW = 8, 5, 600
 
 
@@ -59,6 +66,8 @@ def connect(path: Path | str) -> sqlite3.Connection:
 def create(path: Path | str) -> None:
     with closing(connect(path)) as con, con:
         con.executescript(SCHEMA)
+        if "as_of" not in [r["name"] for r in con.execute("PRAGMA table_info(students)")]:
+            con.execute("ALTER TABLE students ADD COLUMN as_of TEXT")  # made before breaks existed
 
 
 # Passwords and sessions ---------------------------------------------------------------------
@@ -140,11 +149,56 @@ def audit(con, who: str, action: str, detail: str) -> None:
     )
 
 
+# Term breaks --------------------------------------------------------------------------------
+
+
+def breaks(con) -> list[sqlite3.Row]:
+    return con.execute("SELECT * FROM breaks ORDER BY first_day, last_day").fetchall()
+
+
+def add_break(con, first: date, last: date) -> None:
+    if not 0 <= (last - first).days < MAX_BREAK_DAYS:
+        raise ValueError(f"a break must end after it starts and last at most {MAX_BREAK_DAYS} days")
+    con.execute(
+        "INSERT INTO breaks (first_day, last_day) VALUES (?, ?)", (first.isoformat(), last.isoformat())
+    )
+
+
+def term_days_quiet(days_quiet: int, as_of: str | None, holidays: list) -> int:
+    """Days of silence up to `as_of`, leaving out any that fell in a break."""
+    if as_of is None:
+        return days_quiet
+    end = date.fromisoformat(as_of)
+    silent = {end - timedelta(days=i) for i in range(days_quiet)}
+    for b in holidays:
+        first, last = date.fromisoformat(b["first_day"]), date.fromisoformat(b["last_day"])
+        silent = {d for d in silent if not first <= d <= last}
+    return len(silent)
+
+
+def allow_for_breaks(row: sqlite3.Row, holidays: list) -> dict:
+    """The student, taken off the quiet list if a break explains the silence."""
+    s = {**dict(row), "reasons": json.loads(row["reasons"])}
+    if s["list"] != "quiet":
+        return s
+    before, s["days_quiet"] = s["days_quiet"], term_days_quiet(s["days_quiet"], s["as_of"], holidays)
+    if s["days_quiet"] < min(before, QUIET_DAYS):
+        s["list"] = None
+        n = s["days_quiet"]
+        note = f"Quiet over the break, but for only {n} day{'' if n == 1 else 's'} of term"
+        s["reasons"] = [note if r == NO_ACTIVITY else r for r in s["reasons"]]
+    return s
+
+
 # Students -----------------------------------------------------------------------------------
 
 
-def load_students(con, df: pd.DataFrame) -> int:
-    """Put every student on the struggling list, the quiet list, or neither."""
+def load_students(con, df: pd.DataFrame, as_of: date | None = None) -> int:
+    """Put every student on the struggling list, the quiet list, or neither.
+
+    `as_of` is the last day the data covers. Breaks are matched against it.
+    """
+    as_of = (as_of or date.today()).isoformat()
     class_mark = df.groupby("course")["mark"].median().to_dict()
     rows = []
     for s in df.to_dict("records"):
@@ -160,15 +214,17 @@ def load_students(con, df: pd.DataFrame) -> int:
             (
                 str(s["student"]), s["course"], which, risk, int(s["days_quiet"]),
                 json.dumps(reasons(s, class_mark.get(s["course"]))),
-                json.dumps([int(w) for w in s["weeks"]]), json.dumps(facts),
+                json.dumps([int(w) for w in s["weeks"]]), json.dumps(facts), as_of,
             )
         )
     con.executemany(
-        """INSERT INTO students (student, course, list, risk, days_quiet, reasons, weeks, facts)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """INSERT INTO students (student, course, list, risk, days_quiet, reasons, weeks, facts,
+               as_of)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT (student, course) DO UPDATE SET list = excluded.list, risk = excluded.risk,
                days_quiet = excluded.days_quiet, reasons = excluded.reasons,
-               weeks = excluded.weeks, facts = excluded.facts""",
+               weeks = excluded.weeks, facts = excluded.facts,
+               as_of = excluded.as_of""",
         rows,
     )
     return len(rows)
@@ -196,7 +252,11 @@ def on_list(con, user, which: str, course: str | None, todo_only: bool) -> list[
             "todo": todo_only,
         },
     )
-    return [{**dict(r), "reasons": json.loads(r["reasons"])} for r in rows]
+    holidays = breaks(con)
+    found = [s for s in (allow_for_breaks(r, holidays) for r in rows) if s["list"] == which]
+    if which == "quiet":
+        found.sort(key=lambda s: s["days_quiet"])  # breaks can change the order
+    return found
 
 
 def one_student(con, user, student_id: int) -> dict | None:
@@ -207,8 +267,8 @@ def one_student(con, user, student_id: int) -> dict | None:
     ).fetchone()
     if row is None:
         return None
-    out = dict(row)
-    for k in ("reasons", "weeks", "facts"):
+    out = allow_for_breaks(row, breaks(con))
+    for k in ("weeks", "facts"):
         out[k] = json.loads(out[k])
     out["calls"] = con.execute(
         """SELECT c.*, u.name FROM calls c JOIN users u ON u.id = c.user_id

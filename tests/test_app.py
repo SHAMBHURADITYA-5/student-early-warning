@@ -1,5 +1,6 @@
 import re
 from contextlib import closing
+from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
@@ -46,7 +47,7 @@ def csrf(client, url="/"):
     return re.search(r'name="csrf" value="([^"]+)"', client.get(url).text).group(1)
 
 
-@pytest.mark.parametrize("url", ["/", "/student/1", "/export.csv", "/audit"])
+@pytest.mark.parametrize("url", ["/", "/student/1", "/export.csv", "/audit", "/breaks"])
 def test_nothing_is_visible_without_logging_in(client, url):
     r = client.get(url)
     assert r.status_code == 303 and r.headers["location"] == "/login"
@@ -177,3 +178,84 @@ def test_reloading_students_keeps_the_call_history(client, db, query):
         store.load_students(con, demo_students())
     assert query("SELECT count(*) FROM students")[0][0] == 240
     assert query("SELECT student_id FROM calls")[0][0] == sid
+
+
+FIRST_DAY_BACK = date(2026, 1, 5)
+CHRISTMAS = {"first": "2025-12-20", "last": "2026-01-04"}
+
+
+@pytest.fixture
+def after_christmas(db):
+    """Two silent students on the first day back: one until the break, one since long before it."""
+    two = demo_students().query("course == 'Python' and active_days_14 == 0").head(2)
+    two = two.assign(student=["holiday", "gone"], days_quiet=[17, 35])  # last seen 19 and 1 December
+    with closing(store.connect(db)) as con, con:
+        con.execute("DELETE FROM students")
+        store.load_students(con, two, FIRST_DAY_BACK)
+    return TestClient(create_app(db), follow_redirects=False)
+
+
+def test_student_active_up_to_the_break_is_not_listed_on_the_first_day_back(after_christmas, query):
+    boss = log_in(after_christmas, "boss")
+    page = boss.get("/?which=quiet").text
+    assert ">holiday</a>" in page and ">gone</a>" in page
+
+    form = {"csrf": csrf(boss), **CHRISTMAS}
+    assert boss.post("/breaks", data=form).status_code == 303
+    page = boss.get("/?which=quiet").text
+    assert ">holiday</a>" not in page and ">gone</a>" in page
+    assert "Gone quiet <b>1</b>" in page
+    assert "holiday" not in boss.get("/export.csv?which=quiet").text
+    sid = query("SELECT id FROM students WHERE student = 'holiday'")[0][0]
+    assert "for only 1 day of term" in boss.get(f"/student/{sid}").text
+
+    bid = query("SELECT id FROM breaks")[0][0]
+    assert boss.post(f"/breaks/{bid}/delete", data={"csrf": csrf(boss)}).status_code == 303
+    assert ">holiday</a>" in boss.get("/?which=quiet").text
+
+
+def test_only_an_admin_can_change_breaks(client, query):
+    log_in(client)
+    assert client.get("/breaks").status_code == 404
+    assert client.post("/breaks", data={"csrf": csrf(client), **CHRISTMAS}).status_code == 404
+    assert client.post("/breaks/1/delete", data={"csrf": csrf(client)}).status_code == 404
+    assert query("SELECT count(*) FROM breaks")[0][0] == 0
+
+
+@pytest.mark.parametrize(
+    "form, status",
+    [
+        ({"csrf": "forged"}, 403),
+        ({"last": "2025-12-01"}, 422),
+        ({"last": "2062-01-04"}, 422),
+        ({"first": "soon"}, 422),
+    ],
+)
+def test_bad_breaks_are_refused(client, query, form, status):
+    log_in(client, "boss")
+    good = {"csrf": csrf(client), **CHRISTMAS}
+    assert client.post("/breaks", data={**good, **form}).status_code == status
+    assert query("SELECT count(*) FROM breaks")[0][0] == 0
+
+
+def test_overlapping_breaks_are_counted_once():
+    holidays = [
+        {"first_day": "2025-12-20", "last_day": "2026-01-02"},
+        {"first_day": "2025-12-30", "last_day": "2026-01-04"},
+        {"first_day": "2026-01-05", "last_day": "2026-01-09"},
+    ]
+    assert store.term_days_quiet(17, "2026-01-04", holidays) == 1
+    assert store.term_days_quiet(17, "2026-01-04", []) == 17
+    assert store.term_days_quiet(17, None, holidays) == 17
+
+
+def test_database_made_before_breaks_still_opens(tmp_path):
+    path = tmp_path / "old.db"
+    store.create(path)
+    with closing(store.connect(path)) as con, con:
+        con.execute("ALTER TABLE students DROP COLUMN as_of")
+        con.execute("DROP TABLE breaks")
+    store.create(path)
+    with closing(store.connect(path)) as con, con:
+        assert store.load_students(con, demo_students()) == 240
+        assert store.breaks(con) == []
